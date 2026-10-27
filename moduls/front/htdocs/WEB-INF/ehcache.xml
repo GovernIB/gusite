@@ -5,7 +5,7 @@
     <defaultCache
         maxElementsInMemory="800"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"
         />
 
@@ -13,37 +13,37 @@
     <cache name="plantillasSite"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
     <cache name="TemplateDataService.plantillasSite"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
     <cache name="BaseViewController.uos"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
     <cache name="cacheMicrositeMenu"
         maxElementsInMemory="1000"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
     <cache name="plantillas"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
     <cache name="cacheMicrosite"
         maxElementsInMemory="200"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
 </ehcache>

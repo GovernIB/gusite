@@ -7,32 +7,32 @@
     <defaultCache
         maxElementsInMemory="800"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"
         />
 
       <cache name="cacheUnidades"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
         <cache name="cacheUnidadesHijas"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
         <cache name="cacheUnidadesPrincipales"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
         <cache name="cacheUnidadesData"
         maxElementsInMemory="500"
         eternal="false"
-        timeToLiveSeconds="600"
+        timeToLiveSeconds="60"
         overflowToDisk="false"/>
 
 </ehcache>
