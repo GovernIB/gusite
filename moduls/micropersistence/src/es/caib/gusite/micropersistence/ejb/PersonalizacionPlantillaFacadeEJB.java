@@ -272,6 +272,7 @@ public abstract class PersonalizacionPlantillaFacadeEJB extends HibernateTrulySt
 			log.error("delete failed", e);
 			throw new EJBException(e);
 		} finally {
+			this.close(session);
 			log.debug("finished deleting PersonalizacionPlantilla instance");
 		}
 	}

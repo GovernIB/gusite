@@ -69,6 +69,7 @@ public abstract class ArchivoTemaFrontFacadeEJB extends HibernateTrulyStatelessE
             log.error("persist failed", re);
             throw new EJBException(re);
         } finally {
+        	this.close(session);
 			log.debug("finished add ArchivoTemaFront instance");
 		}
 	}
@@ -82,14 +83,17 @@ public abstract class ArchivoTemaFrontFacadeEJB extends HibernateTrulyStatelessE
 	 */
 	public void actualizarArchivoTemaFront(ArchivoTemaFront instance) {
 		log.debug("updating ArchivoTemaFront instance");
+		final Session session = this.getSession();
 		try {
 			// Now update the data.
-			this.getSession().update(instance);
+			session.update(instance);
+			session.flush();
 			this.grabarAuditoria(instance, Auditoria.MODIFICAR);
 		} catch (HibernateException e) {
 			log.error("update failed", e);
 			throw new EJBException(e);
 		} finally {
+			this.close(session);
 			log.debug("finished updating ArchivoTemaFront instance");
 		}
 	}
@@ -114,6 +118,7 @@ public abstract class ArchivoTemaFrontFacadeEJB extends HibernateTrulyStatelessE
 			log.error("delete failed", e);
 			throw new EJBException(e);
 		} finally {
+			this.close(session);
 			log.debug("finished deleting ArchivoTemaFront instance");
 		}
 	}
@@ -127,8 +132,9 @@ public abstract class ArchivoTemaFrontFacadeEJB extends HibernateTrulyStatelessE
 	public List<ArchivoTemaFront> listarArchivoTemaFront() {
 
 		log.debug("listar ArchivoTemaFront");
+		final Session session = this.getSession();
 		try {
-			List<ArchivoTemaFront> instances = this.getSession()
+			List<ArchivoTemaFront> instances = session
 					.createCriteria(ArchivoTemaFront.class).list();
 			if (instances.size() == 0) {
 				log.debug("get successful, no instance found");
@@ -140,6 +146,8 @@ public abstract class ArchivoTemaFrontFacadeEJB extends HibernateTrulyStatelessE
 		} catch (HibernateException re) {
 			log.error("get failed", re);
 			throw new EJBException(re);
+		} finally {
+			this.close(session);
 		}
 	}
 
@@ -166,6 +174,8 @@ public abstract class ArchivoTemaFrontFacadeEJB extends HibernateTrulyStatelessE
 		} catch (HibernateException re) {
 			log.error("get failed", re);
 			throw new EJBException(re);
+		} finally {
+			this.close(session);
 		}
 	}
 
@@ -196,6 +206,7 @@ public abstract class ArchivoTemaFrontFacadeEJB extends HibernateTrulyStatelessE
 			throw new EJBException(e);
 			
 		} finally {
+			this.close(session);
 			
 			log.debug("finished deleting ArchivoTemaFront instance");
 			

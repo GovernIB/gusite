@@ -74,6 +74,7 @@ public abstract class TemaFrontFacadeEJB extends HibernateTrulyStatelessEJB {
 			log.error("persist failed", re);
 			throw new EJBException(re);
 		} finally {
+			this.close(session);
 			log.debug("finished add TemaFront instance");
 		}
 	}
@@ -100,6 +101,7 @@ public abstract class TemaFrontFacadeEJB extends HibernateTrulyStatelessEJB {
 			log.error("update failed", e);
 			throw new EJBException(e);
 		} finally {
+			this.close(session);
 			log.debug("finished updating TemaFront instance");
 		}
 	}
@@ -172,6 +174,7 @@ public abstract class TemaFrontFacadeEJB extends HibernateTrulyStatelessEJB {
 			throw new EJBException(e);
 			
 		} finally {
+			this.close(session);
 			
 			log.debug("finished deleting TemaFront instance");
 			
@@ -203,6 +206,8 @@ public abstract class TemaFrontFacadeEJB extends HibernateTrulyStatelessEJB {
 		} catch (HibernateException re) {
 			log.error("get failed", re);
 			throw new EJBException(re);
+		} finally {
+			this.close(session);
 		}
 	}
 
@@ -241,6 +246,8 @@ public abstract class TemaFrontFacadeEJB extends HibernateTrulyStatelessEJB {
         } catch (HibernateException re) {
             log.error("get failed", re);
             throw new EJBException(re);
+        } finally {
+        	this.close(session);
         }
     }
 
@@ -271,6 +278,8 @@ public abstract class TemaFrontFacadeEJB extends HibernateTrulyStatelessEJB {
 		} catch (HibernateException re) {
 			log.error("get failed", re);
 			throw new EJBException(re);
+		} finally {
+			this.close(session);
 		}
 	}
 
@@ -304,6 +313,8 @@ public abstract class TemaFrontFacadeEJB extends HibernateTrulyStatelessEJB {
 		} catch (HibernateException re) {
 			log.error("get failed", re);
 			throw new EJBException(re);
+		} finally {
+			this.close(session);
 		}
 	}
 

@@ -588,10 +588,14 @@ public abstract class ArchivoFacadeEJB extends HibernateEJB {
 			datos = ArchivoUtil.obtenerDatosArchivoEnFilesystem(archivo);
 		} else {
 			final Session session = this.getSession();
-			final Criteria criteri = session.createCriteria(ArchivoFull.class);
-			criteri.add(Restrictions.eq("id", archivo.getId()));
-			final ArchivoFull archivoFull = (ArchivoFull) criteri.uniqueResult();
-			datos = archivoFull.getDatos();
+			try {
+				final Criteria criteri = session.createCriteria(ArchivoFull.class);
+				criteri.add(Restrictions.eq("id", archivo.getId()));
+				final ArchivoFull archivoFull = (ArchivoFull) criteri.uniqueResult();
+				datos = archivoFull.getDatos();
+			} finally {
+				this.close(session);
+			}
 		}
 		return datos;
 	}
@@ -703,9 +707,9 @@ public abstract class ArchivoFacadeEJB extends HibernateEJB {
 	 */
 	public Long grabarArchivo(final Archivo a) {
 
-		final Session session = this.getSession();
 		final boolean nuevo = (a.getId() == null) ? true : false;
 
+		final Session session = this.getSession();
 		try {
 
 			final Transaction tx = session.beginTransaction();

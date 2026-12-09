@@ -24,7 +24,6 @@ import es.caib.gusite.micromodel.Auditable;
 import es.caib.gusite.micromodel.Auditoria;
 import es.caib.gusite.micromodel.Usuario;
 import es.caib.gusite.micropersistence.util.HibernateLocator;
-import es.caib.gusite.micropersistence.util.JBossUtils;
 
 /**
  * Bean con la funcionalidad básica para interactuar con HIBERNATE.
@@ -64,65 +63,42 @@ public abstract class HibernateTrulyStatelessEJB implements SessionBean {
 	public void ejbRemove() {
 	}
 
+	/**
+	 * Abre una sesion propia del llamante. Debe cerrarse en finally.
+	 */
 	protected Session getSession() {
-
+		Session session = null;
+		boolean initialized = false;
 		try {
-			this.restartSessionFactoryIfDatasourceModified();
-			Session session = this.getSessionFactory().openSession();
+			session = this.getSessionFactory().openSession();
 			session.setFlushMode(FlushMode.COMMIT);
-
+			initialized = true;
 			return session;
-
 		} catch (HibernateException e) {
 			throw new EJBException(e);
-		}
-	}
-
-	protected Session getCurrentSession() {
-
-		try {
-			this.restartSessionFactoryIfDatasourceModified();
-			Session session = this.getSessionFactory().getCurrentSession();
-			return session;
-
-		} catch (HibernateException e) {
-			throw new EJBException(e);
-		}
-	}
-
-	private void restartSessionFactoryIfDatasourceModified() {
-
-		if (this.isDatasourceModified()) {
-			HibernateLocator.resetSessionFactory();
-		}
-	}
-
-	static Object ds; // jboss.resource.adapter.jdbc.WrappedDataSource
-
-	private boolean isDatasourceModified() {
-
-		String dsJndiname = System.getProperty("es.caib.gusite.db.jndiname");
-		Object ds = JBossUtils.lookupLocal("java:" + dsJndiname);
-		if (null == HibernateTrulyStatelessEJB.ds) {
-			HibernateTrulyStatelessEJB.ds = ds;
-			return false;
-		} else {
-			if (ds != HibernateTrulyStatelessEJB.ds) {
-				HibernateTrulyStatelessEJB.ds = ds;
-				return true;
+		} finally {
+			if (!initialized) {
+				this.close(session);
 			}
 		}
-		return false;
+	}
+
+	/** Sesion contextual JTA: su cierre corresponde al contexto de transaccion. */
+	protected Session getCurrentSession() {
+		try {
+			return this.getSessionFactory().getCurrentSession();
+		} catch (HibernateException e) {
+			throw new EJBException(e);
+		}
 	}
 
 	protected void close(Session session) {
-
-		if (session != null && session.isOpen()) {
-			try {
+		try {
+			if (session != null && session.isOpen()) {
 				session.close();
-			} catch (HibernateException e) {
-				log.error(e);
 			}
+		} catch (HibernateException e) {
+			log.error("Error cerrando una sesion Hibernate", e);
 		}
 	}
 

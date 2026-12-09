@@ -238,9 +238,9 @@ public abstract class LDistribucionFacadeEJB extends HibernateEJB {
 	 */
 	public boolean borrarCorreo(Long idLista, String correo) {
 
-		Session session = this.getSession();
 		Correo auxCorreo = new Correo(correo, false);
 		boolean borrat = false;
+		Session session = this.getSession();
 		try {
 			Transaction tx = session.beginTransaction();
 			ListaDistribucion listaDistribucion = (ListaDistribucion) session

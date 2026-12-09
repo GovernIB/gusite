@@ -138,7 +138,6 @@ public abstract class MenuFacadeEJB extends HibernateEJB {
 	 */
 	public Long grabarMenu(final Menu menu) throws DelegateException {
 
-		final Session session = this.getSession();
 		boolean nuevo = false;
 
 		final ArchivoDelegate archivoDelegate = DelegateUtil.getArchivoDelegate();
@@ -147,6 +146,7 @@ public abstract class MenuFacadeEJB extends HibernateEJB {
 
 		Menu menuOriginal = null;
 
+		final Session session = this.getSession();
 		try {
 
 			final Transaction tx = session.beginTransaction();

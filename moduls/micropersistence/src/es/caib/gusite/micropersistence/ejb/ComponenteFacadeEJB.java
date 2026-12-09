@@ -102,8 +102,6 @@ public abstract class ComponenteFacadeEJB extends HibernateEJB {
 	 */
 	public Long grabarComponente(final Componente compo) throws DelegateException, IOException {
 
-		final Session session = this.getSession();
-
 		Componente original = null;
 		Boolean nuevo = false;
 
@@ -111,6 +109,7 @@ public abstract class ComponenteFacadeEJB extends HibernateEJB {
 		final List<Archivo> archivosPorBorrar = new ArrayList<Archivo>();
 		Archivo imagen = null;
 
+		final Session session = this.getSession();
 		try {
 
 			final Transaction tx = session.beginTransaction();

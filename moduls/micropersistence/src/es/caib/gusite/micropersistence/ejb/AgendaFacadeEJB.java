@@ -148,7 +148,6 @@ public abstract class AgendaFacadeEJB extends HibernateEJB {
 	 */
 	public Long grabarAgenda(final Agenda agenda) throws DelegateException {
 
-		final Session session = this.getSession();
 		boolean nuevo = false;
 
 		Agenda agendaOriginal = null;
@@ -156,6 +155,7 @@ public abstract class AgendaFacadeEJB extends HibernateEJB {
 		final ArchivoDelegate archivoDelegate = DelegateUtil.getArchivoDelegate();
 		final List<Archivo> archivosPorBorrar = new ArrayList<Archivo>();
 
+		final Session session = this.getSession();
 		try {
 
 			final Transaction tx = session.beginTransaction();

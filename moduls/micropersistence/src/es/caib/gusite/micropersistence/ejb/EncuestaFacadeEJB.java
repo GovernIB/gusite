@@ -464,7 +464,6 @@ public abstract class EncuestaFacadeEJB extends HibernateEJB {
 	 */
 	public void grabarPregunta(final Pregunta pre) throws DelegateException {
 
-		final Session session = this.getSession();
 		Boolean nuevo = false;
 		Pregunta preOriginal = null;
 
@@ -472,6 +471,7 @@ public abstract class EncuestaFacadeEJB extends HibernateEJB {
 		Archivo imagen = null;
 		final List<Archivo> archivosPorBorrar = new ArrayList<Archivo>();
 
+		final Session session = this.getSession();
 		try {
 
 			if (pre.getId() == null) {

@@ -59,6 +59,7 @@ public abstract class VersionFacadeEJB extends HibernateTrulyStatelessEJB {
 			log.error("persist failed", re);
 			throw new EJBException(re);
 		} finally {
+			this.close(session);
 			log.debug("finished add Version instance");
 		}
 	}
@@ -77,6 +78,7 @@ public abstract class VersionFacadeEJB extends HibernateTrulyStatelessEJB {
 		try {
 			// Now update the data.
             session.update(instance);
+            session.flush();
             session.close();
 			this.grabarAuditoria(instance, Auditoria.MODIFICAR);
 
@@ -84,6 +86,7 @@ public abstract class VersionFacadeEJB extends HibernateTrulyStatelessEJB {
 			log.error("update failed", e);
 			throw new EJBException(e);
 		} finally {
+			this.close(session);
 			log.debug("finished updating Version instance");
 		}
 	}
@@ -100,6 +103,7 @@ public abstract class VersionFacadeEJB extends HibernateTrulyStatelessEJB {
         Session session = this.getSession();
 		try {
             session.delete(instance);
+            session.flush();
             session.close();
 			this.grabarAuditoria(instance, Auditoria.ELIMINAR);
 
@@ -107,6 +111,7 @@ public abstract class VersionFacadeEJB extends HibernateTrulyStatelessEJB {
 			log.error("delete failed", e);
 			throw new EJBException(e);
 		} finally {
+			this.close(session);
 			log.debug("finished deleting Version instance");
 		}
 	}

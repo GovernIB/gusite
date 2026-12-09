@@ -21,38 +21,38 @@ public class HibernateLocator {
 	protected static Log log = LogFactory.getLog(HibernateLocator.class);
 
 	private static SessionFactory sf;
+	private static final HibernateLocator INSTANCE = new HibernateLocator();
 
 	private HibernateLocator() {
-		sf = initSessionFactory();
 	}
-
-	@Override
-	protected void finalize() throws Throwable {
-		super.finalize();
-		sf.close();
-	}
-
-	// Singleton
-	private static HibernateLocator instance;
 
 	public static HibernateLocator getInstance() {
-		if (instance == null) {
-			synchronized (HibernateLocator.class) {
-				if (instance == null) {
-					instance = new HibernateLocator();
-				}
-			}
+		return INSTANCE;
+	}
+
+	/** Una factoria por classloader; no se recrea por identidad del proxy JNDI. */
+	public static synchronized SessionFactory getSessionFactory() {
+		if (sf == null || sf.isClosed()) {
+			sf = initSessionFactory();
+			log.info("SessionFactory Hibernate inicializada");
 		}
-		return instance;
+		return sf;
 	}
 
-	public static SessionFactory getSessionFactory() {
-		getInstance();
-		return HibernateLocator.sf;
-	}
-
-	public static void resetSessionFactory() {
-		sf = initSessionFactory();
+	/**
+	 * Solo para mantenimiento, con trafico y trabajos detenidos y transacciones
+	 * finalizadas. No invocar desde peticiones: el bloqueo protege la factoria,
+	 * no las sesiones que ya han sido entregadas a los llamantes.
+	 * Para cambiar el datasource en produccion se recomienda reiniciar JBoss.
+	 */
+	@Deprecated
+	public static synchronized void resetSessionFactory() {
+		log.warn("Reinicializando SessionFactory Hibernate (solo mantenimiento)");
+		if (sf != null && !sf.isClosed()) {
+			sf.close();
+		}
+		sf = null;
+		getSessionFactory();
 	}
 
 	public static SessionFactory initSessionFactory() {

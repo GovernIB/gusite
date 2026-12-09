@@ -138,9 +138,9 @@ public abstract class NoticiaFacadeEJB extends HibernateEJB implements DominioIn
 	@Override
 	public Long grabarNoticia(final Noticia noticia) {
 
-		final Session session = this.getSession();
 		final boolean nuevo = (noticia.getId() == null) ? true : false;
 
+		final Session session = this.getSession();
 		try {
 
 			final Transaction tx = session.beginTransaction();

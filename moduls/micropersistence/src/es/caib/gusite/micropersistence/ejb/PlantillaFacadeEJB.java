@@ -59,6 +59,7 @@ public abstract class PlantillaFacadeEJB extends HibernateTrulyStatelessEJB {
 			log.error("persist failed", re);
 			throw new EJBException(re);
 		} finally {
+			this.close(session);
 			log.debug("finished add Plantilla instance");
 		}
 	}

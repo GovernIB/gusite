@@ -261,9 +261,10 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
    	 * @return Booleano indicando si se indexan todos los procesos pendientes .     *  
    	 */
 	public SolrPendienteJob crearSorlPendienteJob(String tipo, Long idElemento) {
+		Session session = null;
 		try
     	{
-			final Session session = getSession();
+			session = getSession();
 			final SolrPendienteJob solrpendienteJob = new SolrPendienteJob();
 	    	solrpendienteJob.setFechaIni(new Date());
 	    	solrpendienteJob.setTipo(tipo);
@@ -274,6 +275,8 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
 			return solrpendienteJob;
     	 } catch(Exception exception) {
  			throw new EJBException(exception);
+ 		} finally {
+ 			this.close(session);
  		}
 	}
 	
@@ -288,14 +291,17 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
    	 *   
    	 */
     public void actualizarSorlPendienteJob(SolrPendienteJob solrpendienteJob)  {
+    	Session session = null;
     	try
     	{
-    		Session session = getSession();
+    		session = getSession();
     		session.update(solrpendienteJob); 
 			session.flush();
 			session.close();
 	    } catch(Exception exception) {
 			throw new EJBException(exception);
+		} finally {
+			this.close(session);
 		}
     }
 	
@@ -309,15 +315,18 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
    	 *   
    	 */
     public void cerrarSorlPendienteJob(SolrPendienteJob solrpendienteJob)  {
+    	Session session = null;
     	try
     	{
-    		Session session = getSession();
+    		session = getSession();
     		solrpendienteJob.setFechaFin(new Date());
 	    	session.update(solrpendienteJob); 
 			session.flush();
 			session.close();
 	    } catch(Exception exception) {
 			throw new EJBException(exception);
+		} finally {
+			this.close(session);
 		}
     }
 
@@ -405,7 +414,7 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
     	} catch(Exception e) {
     		log.error("Error resolver pendiente", e);
     	} finally {
-    		session.close(); 
+    		this.close(session); 
     	}
 	}
 
@@ -432,6 +441,8 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
 			 session.flush();
 		 }  catch (Exception e) {
 				throw new DelegateException(e);
+		 } finally {
+		 	this.close(session);
 		 }
     }
     
@@ -459,6 +470,8 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
  			 session.flush();
  		 }  catch (Exception e) {
  				throw new DelegateException(e);
+ 		 } finally {
+ 		 	this.close(session);
  		 }
      }
      
@@ -481,8 +494,13 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
     	 } else {
     		 //Mejor dejamos la fecha inicial: solrPendienteJob.setFechaIni(new Date());
     		 solrPendienteJob.setFechaFin(null);
-    		 getSession().update(solrPendienteJob);
-    		 getSession().flush();
+    		 final Session session = getSession();
+    		 try {
+    		 	session.update(solrPendienteJob);
+    		 	session.flush();
+    		 } finally {
+    		 	this.close(session);
+    		 }
     	 }
     	 return solrPendienteJob;
      }
@@ -494,12 +512,13 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
       */
      private SolrPendienteJob getSolrPendienteJobSinIndexarNoFinalizado() {
     	 SolrPendienteJob solrPendienteJob = null;
+    	 Session session = null;
     	 try {
-    		 Session session = getSession();
+    		 session = getSession();
      		 Query query = session.createQuery("Select solrjob from SolrPendienteJob solrjob where solrjob.tipo = '"+IndexacionUtil.TIPO_TODO_SIN_INDEXAR+"' and solrjob.finalizado = 0");
      		 query.setMaxResults(1);
      		 solrPendienteJob = (SolrPendienteJob) query.uniqueResult();
-     		 if (solrPendienteJob.getDescripcion() != null) {
+     		 if (solrPendienteJob != null && solrPendienteJob.getDescripcion() != null) {
      			/*InputStream in = solrPendienteJob.getDescripcion().getAsciiStream();
      			StringWriter w = new StringWriter();
      			IOUtils.copy(in, w);
@@ -513,6 +532,8 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
     	 } catch (Exception exception) {
     		 //Se manda por debug a la fuerza
     		 log.debug("No ha obtenido el solrjob, eso es que no existe" , exception);    		 
+    	 } finally {
+    	 	this.close(session);
     	 }
     	 return solrPendienteJob;
      }
@@ -527,8 +548,9 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
      * @throws DelegateException 
      */
      public void cerrarJobsPorFechaFin()  throws DelegateException {
+    	 Session session = null;
     	 try {
-    		 Session session = getSession();
+    		 session = getSession();
      		 Query query = session.createQuery("Select solrjob from SolrPendienteJob solrjob where solrjob.fechaFin is null");
      		 List<SolrPendienteJob> lista = query.list();
      		 for(SolrPendienteJob job : lista) {
@@ -540,6 +562,8 @@ public abstract class SolrPendienteFacadeEJB extends HibernateEJB {
     	 } catch (Exception exception) {
     		 //Se manda por debug a la fuerza
     		 log.debug("No ha obtenido el solrjob, eso es que no existe" , exception);    		 
+    	 } finally {
+    	 	this.close(session);
     	 }
      }
 }
